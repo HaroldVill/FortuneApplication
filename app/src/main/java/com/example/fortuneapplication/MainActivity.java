@@ -107,7 +107,8 @@ public class MainActivity extends AppCompatActivity  {
 
             getLocation();
         }
-
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
         Intent serviceIntent = new Intent(this, LocationService.class);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -116,6 +117,9 @@ public class MainActivity extends AppCompatActivity  {
 //            Toast.makeText(this, "HINGGANA SYA PO", Toast.LENGTH_SHORT).show();
         } else {
             this.startService(serviceIntent);
+        }
+        } else {
+            // Request location permissions first, and only start the service in onRequestPermissionsResult
         }
         notificationPermission();
     }

@@ -275,6 +275,11 @@ public class InputQuantity extends AppCompatActivity {
         itemsave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Double price = Double.parseDouble(q4.getText().toString());
+                if(price == 0){
+                    Toast.makeText(InputQuantity.this, "Cannot add item with no price.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 PazDatabaseHelper databaseHelper = new PazDatabaseHelper(getApplicationContext());
               //  Intent qa = new Intent(InputQuantity.this, ItemPricelvlChoiceDisplay.class);
 

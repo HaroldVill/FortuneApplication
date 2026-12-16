@@ -52,6 +52,7 @@ public class SOdisplayCustomer extends AppCompatActivity {
     EditText searchbar;
     private static final int REQUEST_LOCATION = 1;
     LocationManager locationManager;
+    ImageView customer_coverage_map;
 
     private static final String TAG = "SoCustDispLogs";
     private volatile boolean stopThread = false;
@@ -65,6 +66,7 @@ public class SOdisplayCustomer extends AppCompatActivity {
         searchbar = findViewById(R.id.searchbar);
         spinner4 = findViewById(R.id.spinner4);
         sorecyle = findViewById(R.id.sorecyle);
+        customer_coverage_map = findViewById(R.id.customer_coverage_map);
         passed_params = findViewById(R.id.passed_parameter);
         startThread();
         sorecyle.setLayoutManager(new LinearLayoutManager(this));
@@ -114,6 +116,14 @@ public class SOdisplayCustomer extends AppCompatActivity {
             }
         });
 
+        customer_coverage_map.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent prof = new Intent(SOdisplayCustomer.this, SFAMap.class);
+                startActivity(prof);
+//                finish();
+            }
+        });
 
 //* SEARCH//*
         searchbar.addTextChangedListener(new TextWatcher() {

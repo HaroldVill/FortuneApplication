@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace 'com.example.fortuneapplication'
-    compileSdk 33
+    compileSdk 34
 
     defaultConfig {
         applicationId "com.example.fortuneapplication"
         minSdk 30
-        targetSdk 33
+        targetSdk 34
         versionCode 1
         versionName "1.0"
 
@@ -35,6 +35,12 @@ android {
     buildscript {
         dependencies {
             classpath "com.google.android.libraries.mapsplatform.secrets-gradle-plugin:secrets-gradle-plugin:2.0.1"
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += '/META-INF/INDEX.LIST'
         }
     }
 }
@@ -65,4 +71,9 @@ android {
      implementation 'com.squareup.picasso:picasso:2.71828'
      implementation 'com.google.android.gms:play-services-location:21.3.0'
 //     implementation 'androidx.work:work-runtime:2.11.0'
+     implementation("org.osmdroid:osmdroid-android:6.1.2")
+     implementation("org.osmdroid:osmdroid-wms:6.1.2")
+     implementation("org.osmdroid:osmdroid-mapsforge:6.1.2")
+     implementation("org.osmdroid:osmdroid-geopackage:6.0.1")
+     implementation("org.maplibre.gl:android-sdk:11.8.0")
 }

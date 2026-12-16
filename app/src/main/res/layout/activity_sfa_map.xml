@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:paddingTop="0dp"
+    tools:context=".SFAMap">
+
+    <RelativeLayout
+        android:id="@+id/titlebar"
+        android:background="#02ab64"
+        android:layout_width="match_parent"
+        android:layout_height="35dp">
+        <TextView
+            android:layout_marginTop="5dp"
+            android:layout_marginStart="10dp"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:text="SFA MAP"
+            android:textColor="@color/black"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+        </TextView>
+    </RelativeLayout>
+    <RelativeLayout
+        android:id="@+id/map_content"
+        android:layout_below="@+id/titlebar"
+        android:layout_width="wrap_content"
+        android:layout_height="450dp">
+        <org.maplibre.android.maps.MapView android:id="@+id/map"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            />
+        <LinearLayout
+            android:id="@+id/popup_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@android:color/white"
+            android:elevation="6dp"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/popup_id"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/popup_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/popup_desc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+
+            <TextView
+                android:id="@+id/spinnerLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Current Sequence:"
+                android:textSize="13sp"
+                />
+
+            <TextView
+                android:id="@+id/current_sequence"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Current Sequence:"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                />
+
+
+            <TextView
+                android:id="@+id/spinnerLabel2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="New Sequence:"
+                android:textSize="13sp"
+                />
+            <Spinner
+                android:id="@+id/popup_seq"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:drawableRight="@drawable/downboy"/>
+
+        </LinearLayout>
+        <!--        <fragment xmlns:android="http://schemas.android.com/apk/res/android"-->
+        <!--            xmlns:map="http://schemas.android.com/apk/res-auto"-->
+        <!--            android:name="com.google.android.gms.maps.SupportMapFragment"-->
+        <!--            android:id="@+id/map"-->
+        <!--            map:mapId="MAP_ID"-->
+        <!--            android:layout_width="match_parent"-->
+        <!--            android:layout_height="match_parent"/>-->
+
+    </RelativeLayout>
+    <RelativeLayout
+        android:id="@+id/trip_summary_recyclerview_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/map_content"
+        >
+        <androidx.cardview.widget.CardView
+            app:cardBackgroundColor="#4CAF50"
+            android:id="@+id/tableheader"
+
+            android:layout_width="match_parent"
+            android:layout_height="39dp">
+
+            <TableRow
+                android:layout_below="@+id/sr"
+                android:id="@+id/table2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                >
+
+                <TextView
+                    android:id="@+id/des1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.5"
+                    android:text="#"
+                    android:padding="10sp"
+                    android:textColor="@color/black"
+                    android:textSize="12sp" />
+
+
+                <TextView
+                    android:id="@+id/des2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="3"
+                    android:padding="10sp"
+                    android:text="NAME"
+                    android:textColor="@color/black"
+                    android:textSize="12sp" />
+
+
+                <TextView
+                    android:id="@+id/des3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="4"
+                    android:text="TOWN"
+                    android:padding="10sp"
+                    android:textColor="#FFFDFD"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/des4"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:text="ADDRESS"
+                    android:padding="10sp"
+                    android:textColor="#FDFBFB"
+                    android:textSize="12sp" />
+
+
+
+
+
+
+
+
+
+            </TableRow>
+
+        </androidx.cardview.widget.CardView>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:id="@+id/trip_summary_recyclerview"
+            android:layout_below="@+id/tableheader"
+            >
+        </androidx.recyclerview.widget.RecyclerView>
+    </RelativeLayout>
+
+
+</RelativeLayout>

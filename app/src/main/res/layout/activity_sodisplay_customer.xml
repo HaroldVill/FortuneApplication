@@ -8,16 +8,27 @@
 
 
     <EditText
-        android:paddingLeft="10dp"
+        android:paddingLeft="5dp"
        android:drawableLeft="@drawable/iconasearch"
         android:background="@drawable/searchmestyle"
         android:id="@+id/searchbar"
-        android:layout_width="match_parent"
+        android:layout_width="fill_parent"
+        app:layout_constraintWidth_percent="0.75"
         android:layout_height="50dp"
         android:layout_marginStart="10dp"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="10dp"
         android:hint="Search ...."></EditText>
+
+    <ImageView
+        android:id="@+id/customer_coverage_map"
+        android:layout_alignParentRight="true"
+        android:layout_width="39dp"
+        android:layout_alignEnd="@+id/searchbar"
+        android:layout_height="50dp"
+        android:paddingRight="20dp"
+        android:layout_marginTop="10dp"
+        app:srcCompat="@drawable/tao"></ImageView>
 
 
     <Spinner

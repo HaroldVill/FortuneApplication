@@ -1,5 +1,6 @@
 package com.example.fortuneapplication;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -7,6 +8,8 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
@@ -23,6 +26,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 
 import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
@@ -69,33 +73,45 @@ public class LocationService extends Service {
 //        locationManager=(LocationManager) this.getSystemService(Context.LOCATION_SERVICE);
 //        locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
 //        locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-        vibrating = (Vibrator) this.getSystemService(Context.VIBRATOR_SERVICE);
-        mDatabaseHelper = new PazDatabaseHelper(LocationService.this);
-        super.onCreate();
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
-        locationCallback = new LocationCallback() {
-            @Override
-            public void onLocationResult(LocationResult locationResult) {
-                if (locationResult == null) {
-                    return;
-                }
-                for (Location location : locationResult.getLocations()) {
-                    handleLocationUpdate(location);
+
+
+            vibrating = (Vibrator) this.getSystemService(Context.VIBRATOR_SERVICE);
+            mDatabaseHelper = new PazDatabaseHelper(LocationService.this);
+            super.onCreate();
+            fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+
+            locationCallback = new LocationCallback() {
+                @Override
+                public void onLocationResult(LocationResult locationResult) {
+                    if (locationResult == null) {
+                        return;
+                    }
+                    for (Location location : locationResult.getLocations()) {
+                        handleLocationUpdate(location);
 //                    postingUnsyncedLocationOfSalesRep();
+                    }
                 }
-            }
-        };
-        repeatingTask();
-        checkingLocationWhetherOnOrOff(this);
-        postingUnsyncedLocationOfSalesRep();
+            };
+            repeatingTask();
+
+
+
+            checkingLocationWhetherOnOrOff(this);
+            postingUnsyncedLocationOfSalesRep();
+
+
 
     }
 
     public int onStartCommand(Intent intent, int flags, int startId) {
         createNotificationChannel();
         Notification notification = createNotification();
-        startForeground(NOTIFICATION_ID, notification);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+        } else {
+            startForeground(NOTIFICATION_ID, notification);
+        }
 
         requestLocationUpdates();
 
