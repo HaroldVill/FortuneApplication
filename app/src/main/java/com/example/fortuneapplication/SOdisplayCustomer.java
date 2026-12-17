@@ -121,7 +121,7 @@ public class SOdisplayCustomer extends AppCompatActivity {
             public void onClick(View view) {
                 Intent prof = new Intent(SOdisplayCustomer.this, SFAMap.class);
                 startActivity(prof);
-//                finish();
+                finish();
             }
         });
 

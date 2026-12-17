@@ -3186,6 +3186,29 @@ public class PazDatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    public ArrayList<String[]>  get_map_pin_from_releasing(){
+        ArrayList<String[]> return_array = new ArrayList<String[]>();
+
+        String query="SELECT customer_table.customer_id,customer_name,customer_address,ifnull(latitude,0),ifnull(longitude,0) ,customer_table.mobile_no,customer_table.price_level_id,payment_terms.pterms_des from customer_table" +
+                " INNER JOIN CUSTOMER_COVERAGE_PLAN ON CUSTOMER_COVERAGE_PLAN.CUSTOMER_ID = CUSTOMER_TABLE.CUSTOMER_ID "
+                +"AND CUSTOMER_COVERAGE_PLAN.SALESREP_ID=(SELECT SALESREP_ID FROM SALES_REP_TABLE WHERE salesrep_name =(SELECT VALUE FROM SYSTEM_SETTINGS WHERE NAME='DEFAULT_SALES_REP_ID')) "
+                +"AND CUSTOMER_COVERAGE_PLAN.COVERAGE_DAY = (SELECT  strftime('%w', date('now')))"
+                +"AND CUSTOMER_COVERAGE_PLAN.FREQUENCY_WEEK_SCHEDULE LIKE '%' || (select(cast(substr(strftime('%d', date('now')),2,5)  as int) / 7) +1) || '%'"
+                +" LEFT JOIN payment_terms"
+                +" on payment_terms.pterms_id = customer_table.payment_terms_id"
+                +" GROUP BY customer_table.customer_id;";
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery(query,null);
+        if(cursor.moveToFirst()){
+            do{
+                String[] row = {cursor.getString(0),cursor.getString(1), cursor.getString(2),cursor.getString(3),cursor.getString(4),cursor.getString(5),cursor.getString(6),cursor.getString(7)};
+                return_array.add(row);
+            }while(cursor.moveToNext());
+        }
+        cursor.close();
+        return return_array;
+    }
+
     }
 
 

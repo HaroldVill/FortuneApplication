@@ -29,7 +29,7 @@
         android:id="@+id/map_content"
         android:layout_below="@+id/titlebar"
         android:layout_width="wrap_content"
-        android:layout_height="450dp">
+        android:layout_height="match_parent">
         <org.maplibre.android.maps.MapView android:id="@+id/map"
             android:layout_width="fill_parent"
             android:layout_height="fill_parent"
@@ -109,6 +109,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@+id/map_content"
+        android:visibility="invisible"
         >
         <androidx.cardview.widget.CardView
             app:cardBackgroundColor="#4CAF50"
