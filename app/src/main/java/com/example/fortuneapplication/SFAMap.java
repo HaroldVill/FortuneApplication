@@ -283,9 +283,12 @@ public class SFAMap extends AppCompatActivity implements LocationListener {
                                 popupContainer.setY(markerScreenPos.y - popupContainer.getHeight() - 20);
                                 ArrayList<String> sequence = new ArrayList<>();
                                 int counter = 1;
+                                while (counter < 300){
+                                    sequence.add(Integer.toString(counter));
 
-                                sequence.add(Integer.toString(counter));
-
+//                                        Log.d("seq", selectedFeature.getStringProperty("seq"));
+                                    counter++;
+                                }
                                 ArrayAdapter<String> spinner_adapter = new ArrayAdapter<>(
                                         SFAMap.this,
                                         android.R.layout.simple_spinner_item,
