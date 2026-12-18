@@ -4,16 +4,15 @@ import android.Manifest;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AlertDialog.Builder;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -23,12 +22,9 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.text.InputType;
 import android.util.Log;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.EditText;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -36,7 +32,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 
-import com.android.volley.AuthFailureError;
 //import com.google.android.gms.maps.CameraUpdateFactory;
 //import com.google.android.gms.maps.GoogleMap;
 //import com.google.android.gms.maps.OnMapReadyCallback;
@@ -52,17 +47,12 @@ import com.android.volley.AuthFailureError;
 //import com.google.android.gms.maps.model.PinConfig;
 //import com.google.android.gms.maps.model.PinConfig.Glyph;
 
-import com.android.volley.Request;
 import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.atomic.AtomicReference;
@@ -94,10 +84,11 @@ public class SFAMap extends AppCompatActivity implements LocationListener {
     ImageView settings_button,select_trip_summary,refresh_button,begin_delivery_button,logout_button,delete_button;
     LinearLayout popupContainer;
     TextView popupTitle;
-    TextView popupDesc,current_sequence,popup_id;
+    TextView popupDesc,popup_id,popup_contactperson,popup_mobile,popup_paymentterms;
     Spinner popup_seq;
     RequestQueue request_queue;
     TextView footer1,footer2,footer3;
+    Button select_customer;
 
     private static final long MIN_TIME_BW_UPDATES = 1000;
     private static final int REQUEST_LOCATION = 1;
@@ -115,9 +106,12 @@ public class SFAMap extends AppCompatActivity implements LocationListener {
         popupContainer = findViewById(R.id.popup_container);
         popupTitle = findViewById(R.id.popup_title);
         popupDesc = findViewById(R.id.popup_desc);
-        popup_seq = findViewById(R.id.popup_seq);
         popup_id = findViewById(R.id.popup_id);
-        current_sequence = findViewById(R.id.current_sequence);
+        popup_contactperson = findViewById(R.id.popup_contactperson);
+        select_customer = findViewById(R.id.select_customer);
+        popup_mobile = findViewById(R.id.popup_mobile);
+        popup_paymentterms = findViewById(R.id.popup_paymentterms);
+
         Intent passed_intent = getIntent();
         Double passed_longitude = passed_intent.getDoubleExtra("longitude",0);
         Double passed_latitude = passed_intent.getDoubleExtra("latitude",0);
@@ -218,17 +212,23 @@ public class SFAMap extends AppCompatActivity implements LocationListener {
                             String address = map_pin_data.get(outer_index)[2];
                             double lat = Double.parseDouble(map_pin_data.get(outer_index)[3]);
                             double longitude = Double.parseDouble(map_pin_data.get(outer_index)[4]);
-                            String actualdelivery = map_pin_data.get(outer_index)[5];
+                            String contact_number = map_pin_data.get(outer_index)[5];
+                            String price_level_id = map_pin_data.get(outer_index)[6];
+                            String payment_terms = map_pin_data.get(outer_index)[7];
+                            String contact_person = map_pin_data.get(outer_index)[8];
                             Log.d("logdlat", Double.toString(lat));
                             Log.d("logitude", Double.toString(longitude));
-                            String sync_status = map_pin_data.get(outer_index)[6];
+
 
                             //create inner feature to be added to list features array above the while statement
                             Feature innerfeature = Feature.fromGeometry(Point.fromLngLat(longitude, lat));
                             innerfeature.addStringProperty("icon_type","icon_"+map_pin_data.get(outer_index)[0]);
                             innerfeature.addStringProperty("customer_name",customer_name);
                             innerfeature.addStringProperty("address",address);
-                            innerfeature.addStringProperty("seq",seq);
+                            innerfeature.addStringProperty("contact_number",contact_number);
+                            innerfeature.addStringProperty("price_level_id",price_level_id);
+                            innerfeature.addStringProperty("payment_terms",payment_terms);
+                            innerfeature.addStringProperty("contact_person", contact_person);
                             innerfeature.addStringProperty("id",id);
                             features.add(innerfeature);
 
@@ -272,8 +272,10 @@ public class SFAMap extends AppCompatActivity implements LocationListener {
                             // Set content from GeoJSON properties
                             popupTitle.setText(selectedFeature.getStringProperty("customer_name"));
                             popupDesc.setText(selectedFeature.getStringProperty("address"));
-                            current_sequence.setText(selectedFeature.getStringProperty("seq"));
                             popup_id.setText(selectedFeature.getStringProperty("id"));
+                            popup_contactperson.setText(selectedFeature.getStringProperty("contact_person"));
+                            popup_mobile.setText(selectedFeature.getStringProperty("contact_number"));
+                            popup_paymentterms.setText(selectedFeature.getStringProperty("payment_terms"));
 //                                popup_seq.setText(selectedFeature.getStringProperty("seq"));
 
                             // Show and position the popup above the pin
@@ -281,49 +283,75 @@ public class SFAMap extends AppCompatActivity implements LocationListener {
                             popupContainer.post(() -> {
                                 popupContainer.setX(markerScreenPos.x - (popupContainer.getWidth() / 2f));
                                 popupContainer.setY(markerScreenPos.y - popupContainer.getHeight() - 20);
-                                ArrayList<String> sequence = new ArrayList<>();
-                                int counter = 1;
-                                while (counter < 300){
-                                    sequence.add(Integer.toString(counter));
 
-//                                        Log.d("seq", selectedFeature.getStringProperty("seq"));
-                                    counter++;
-                                }
-                                ArrayAdapter<String> spinner_adapter = new ArrayAdapter<>(
-                                        SFAMap.this,
-                                        android.R.layout.simple_spinner_item,
-                                        sequence
-                                );
-                                spinner_adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                                popup_seq.setAdapter(spinner_adapter);
-                                popup_seq.setSelection(Integer.parseInt(selectedFeature.getStringProperty("seq"))-1);
-                                popup_seq.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                                select_customer.setOnClickListener(new View.OnClickListener() {
                                     @Override
-                                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                                        String selectedItem = parent.getItemAtPosition(position).toString();
-                                        String current_seq = current_sequence.getText().toString();
-                                        Integer releasing_cell_id = Integer.parseInt(popup_id.getText().toString());
-                                        if(!selectedItem.contentEquals(current_sequence.getText().toString())) {
-                                            Log.d("CHANGE SEQ CHECKER", "selected_item: " + selectedItem + "current_sequence: " + current_sequence.getText());
-                                            Integer int_selected_item = Integer.parseInt(selectedItem);
-                                            Integer int_current_seq = Integer.parseInt(current_seq);
-                                            SFAMap context = SFAMap.this;
-                                            CameraPosition cameraPosition = mapLibreMap.getCameraPosition();
-                                            LatLng center = cameraPosition.target;
-                                            assert center != null;//added code because center of map can never be null
-                                            double latitude = center.getLatitude();
-                                            double longitude = center.getLongitude();
-                                            double zoom = cameraPosition.zoom;
-
+                                    public void onClick(View view) {
+                                        int customer_id = Integer.parseInt(selectedFeature.getStringProperty("id"));
+                                        String customer_name = selectedFeature.getStringProperty("customer_name");
+                                        String customer_address= selectedFeature.getStringProperty("address");
+                                        String contact_person = selectedFeature.getStringProperty("contact_person");
+                                        String mobile_num = selectedFeature.getStringProperty("contact_number");
+                                        String payment_terms = selectedFeature.getStringProperty("payment_terms");
+                                        String price_level_id = selectedFeature.getStringProperty("price_level_id");
+                                        GetGPSLocation gps = new GetGPSLocation(SFAMap.this,SFAMap.this,locationManager);
+                                        String longitude1 = gps.get_longitude();
+                                        String latitude1 = gps.get_latitude();
+                                        String longitude2 = db.get_customer_longitude(customer_id);
+                                        String latitude2 = db.get_customer_latitude(customer_id);
+                                        getDistance get_distance = new getDistance(Double.parseDouble(longitude1),Double.parseDouble(longitude2),Double.parseDouble(latitude1),Double.parseDouble(latitude2),0,0);
+                                        String coverage_type = db.get_coverage_type();
+                                        if(get_distance.get_distance()<100 || coverage_type.equals("Allow")) {
+                                            db.deleOrderSample();
+                                            Intent tra = new Intent(SFAMap.this, SOActivity.class);
+                                            SharedPreferences preferences = SFAMap.this.getSharedPreferences("MyPrefs", Context.MODE_PRIVATE);
+                                            SharedPreferences.Editor editor = preferences.edit();
+                                            editor.putString("CID", Integer.toString(customer_id));
+                                            editor.putString("CNAME", customer_name);
+                                            editor.putString("CCONTACT", mobile_num);
+                                            editor.putString("CADD", customer_address);
+                                            editor.putString("prlvl", price_level_id);
+                                            editor.putString("DI", payment_terms);
+                                            LocalDateTime date = LocalDateTime.now();
+                                            DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+                                            String formattedDate = date.format(myFormatObj);
+                                            editor.putString("ORDER_BEGIN",formattedDate.toString());
+                                            editor.apply();
+                                            SFAMap.this.startActivity(tra);
+                                            ((Activity) SFAMap.this).finish();
                                         }
-                                    }
+                                        else{
+                                            if(db.get_customer_verification(customer_id) != 1){
+                                                android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(SFAMap.this);
+                                                // Set the title and message for the dialog
+                                                builder.setTitle("WARNING")
+                                                        .setMessage("Wala pa na VERIFY ag location sa customer, balik sa previous page unya i verify ni nga customer ")
+                                                        .setCancelable(true)
+                                                        .setPositiveButton("Close", new DialogInterface.OnClickListener() {
+                                                            @Override
+                                                            public void onClick(DialogInterface dialogInterface, int i) {
 
-                                    @Override
-                                    public void onNothingSelected(AdapterView<?> parent) {
-                                        // Optional: Handle when selection disappears
+                                                            }
+                                                        })
+                                                        .show();
+                                                return;
+                                            }
+                                            android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(SFAMap.this);
+                                            // Set the title and message for the dialog
+                                            builder.setTitle("WARNING")
+                                                    .setMessage("You must be within 100 meters radius of customer coordinates.")
+                                                    .setCancelable(true)
+                                                    .setPositiveButton("Close", new DialogInterface.OnClickListener() {
+                                                        @Override
+                                                        public void onClick(DialogInterface dialogInterface, int i) {
+
+                                                        }
+                                                    })
+                                                    .show();
+                                        }
+
                                     }
                                 });
-
                             });
 
 

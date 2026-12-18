@@ -3189,7 +3189,7 @@ public class PazDatabaseHelper extends SQLiteOpenHelper {
     public ArrayList<String[]>  get_map_pin_from_releasing(){
         ArrayList<String[]> return_array = new ArrayList<String[]>();
 
-        String query="SELECT customer_table.customer_id,customer_name,customer_address,ifnull(latitude,0),ifnull(longitude,0) ,customer_table.mobile_no,customer_table.price_level_id,payment_terms.pterms_des from customer_table" +
+        String query="SELECT customer_table.customer_id,customer_name,customer_address,ifnull(latitude,0),ifnull(longitude,0) ,ifnull(customer_table.mobile_no,''),customer_table.price_level_id,payment_terms.pterms_des,ifnull(customer_table.contact_person,'') from customer_table" +
                 " INNER JOIN CUSTOMER_COVERAGE_PLAN ON CUSTOMER_COVERAGE_PLAN.CUSTOMER_ID = CUSTOMER_TABLE.CUSTOMER_ID "
                 +"AND CUSTOMER_COVERAGE_PLAN.SALESREP_ID=(SELECT SALESREP_ID FROM SALES_REP_TABLE WHERE salesrep_name =(SELECT VALUE FROM SYSTEM_SETTINGS WHERE NAME='DEFAULT_SALES_REP_ID')) "
                 +"AND CUSTOMER_COVERAGE_PLAN.COVERAGE_DAY = (SELECT  strftime('%w', date('now')))"
@@ -3201,7 +3201,7 @@ public class PazDatabaseHelper extends SQLiteOpenHelper {
         Cursor cursor = db.rawQuery(query,null);
         if(cursor.moveToFirst()){
             do{
-                String[] row = {cursor.getString(0),cursor.getString(1), cursor.getString(2),cursor.getString(3),cursor.getString(4),cursor.getString(5),cursor.getString(6),cursor.getString(7)};
+                String[] row = {cursor.getString(0),cursor.getString(1), cursor.getString(2),cursor.getString(3),cursor.getString(4),cursor.getString(5),cursor.getString(6),cursor.getString(7),cursor.getString(8)};
                 return_array.add(row);
             }while(cursor.moveToNext());
         }
